@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Foal — Everyday Reminders</title>
+  <style>
+    :root{
+      --red:#c62828;
+      --brown:#6b3f2e;
+      --darkblue:#072146;
+      --white:#ffffff;
+      --muted:#f3f3f3;
+      --glass: rgba(255,255,255,0.85);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,var(--darkblue) 0%, #0b2b4a 40%, #052233 100%);color:var(--darkblue);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .app{width:100%;max-width:1100px;background:linear-gradient(180deg, rgba(255,255,255,0.98), rgba(250,250,250,0.95));border-radius:18px;box-shadow:0 20px 60px rgba(3,10,26,0.5);overflow:hidden;display:grid;grid-template-columns:420px 1fr}
+    header{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:18px 28px;background:linear-gradient(90deg,var(--red),var(--brown));color:var(--white)}
+    .logo{display:flex;align-items:center;gap:12px}
+    .foal-mark{width:62px;height:62px;border-radius:12px;background:var(--white);display:flex;align-items:center;justify-content:center;padding:6px}
+    .foal-mark svg{width:44px;height:44px}
+    h1{margin:0;font-size:20px;letter-spacing:0.6px}
+    .tagline{opacity:0.95;font-size:12px}
+
+    /* left column */
+    .left{padding:22px;border-right:1px solid rgba(8,18,30,0.04);background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.82));}
+    label{display:block;font-size:13px;color:var(--darkblue);margin-top:12px}
+    select,input,button,textarea{font-size:14px;padding:10px;border-radius:10px;border:1px solid rgba(7,18,30,0.06);width:100%}
+    .controls{margin-top:12px}
+    .scenario-list{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+    .scenario-btn{background:transparent;border:1px dashed rgba(7,18,30,0.06);padding:10px;border-radius:10px;cursor:pointer;text-align:left}
+    .scenario-btn.active{background:linear-gradient(90deg,var(--white), rgba(255,255,255,0.9));box-shadow:0 6px 18px rgba(8,18,30,0.06)}
+    .small{font-size:12px;opacity:0.8}
+    .footer-small{margin-top:18px;font-size:12px;color:#3b3b3b}
+
+    /* right column */
+    .main{padding:26px;display:flex;flex-direction:column;gap:18px}
+    .panel{background:var(--glass);padding:18px;border-radius:14px;backdrop-filter:blur(6px);box-shadow:0 6px 20px rgba(3,10,26,0.08)}
+
+    .progress{display:flex;align-items:center;gap:12px}
+    .meter{height:12px;background:#eee;border-radius:999px;overflow:hidden;flex:1}
+    .meter > i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--darkblue));width:0%}
+    .counts{min-width:84px;text-align:right;font-weight:600}
+
+    .checklist{display:flex;flex-direction:column;gap:10px}
+    .item{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;border:1px solid rgba(8,18,30,0.04);background:rgba(255,255,255,0.6)}
+    .item.done{opacity:0.6;text-decoration:line-through}
+    .item .meta{font-size:12px;color:#444}
+    .item .who{font-weight:700}
+    .item .actions{margin-left:auto;display:flex;gap:8px}
+    .pill{padding:6px 10px;border-radius:999px;border:1px solid rgba(7,18,30,0.06);font-size:12px}
+
+    .top-actions{display:flex;gap:8px;align-items:center}
+    .btn{background:var(--darkblue);color:var(--white);padding:8px 12px;border-radius:12px;border:none;cursor:pointer}
+    .btn.ghost{background:transparent;color:var(--darkblue);border:1px solid rgba(7,18,30,0.06)}
+
+    .share-export{display:flex;gap:8px}
+    .tiny{font-size:12px}
+
+    /* responsive */
+    @media (max-width:900px){
+      .app{grid-template-columns:1fr;}
+      .left{order:2}
+      .main{order:1}
+    }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Foal reminder app">
+    <header>
+      <div class="logo">
+        <div class="foal-mark" title="Foal mascot">
+          <!-- cute foal svg -->
+          <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+            <rect width="64" height="64" rx="10" fill="white" />
+            <g transform="translate(6,6)">
+              <ellipse cx="22" cy="34" rx="18" ry="8" fill="#f6e9de" />
+              <path d="M8 26c0-8 8-12 16-12s16 4 16 12" fill="#f6d7c2" stroke="#6b3f2e" stroke-width="1"/>
+              <circle cx="24" cy="22" r="3" fill="#072146"/>
+              <circle cx="16" cy="20" r="2" fill="#072146"/>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <h1>Foal</h1>
+          <div class="tagline">Small hooves. Big reminders.</div>
+        </div>
+      </div>
+      <div style="margin-left:auto;font-size:13px;opacity:0.95">Quirky, helpful & tailored to your country</div>
+    </header>
+
+    <aside class="left">
+      <label for="country">Choose your country</label>
+      <select id="country" aria-label="Country selector" title="Pick a country">
+        <option value="denmark">Denmark</option>
+        <option value="germany">Germany</option>
+        <option value="united_kingdom">United Kingdom</option>
+        <option value="france">France</option>
+        <option value="spain">Spain</option>
+        <option value="sweden">Sweden</option>
+        <option value="netherlands">Netherlands</option>
+        <option value="italy">Italy</option>
+      </select>
+
+      <div class="controls">
+        <label>Scenario</label>
+        <div class="scenario-list" id="scenarios">
+          <button class="scenario-btn" data-scenario="move">Moving to a new address</button>
+          <button class="scenario-btn" data-scenario="baby">New baby / parental tasks</button>
+          <button class="scenario-btn" data-scenario="job">Starting a new job</button>
+          <button class="scenario-btn" data-scenario="travel">Going abroad / Travel prep</button>
+          <button class="scenario-btn" data-scenario="retire">Retiring / big life change</button>
+        </div>
+
+        <label style="margin-top:12px">Your nickname for this checklist <span class="small">(optional)</span></label>
+        <input id="title" placeholder="e.g. " data-placeholder="Move to Østerbro" />
+
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn" id="new-check">Create checklist</button>
+          <button class="btn ghost" id="reset-all">Reset</button>
+        </div>
+
+        <div class="footer-small">Foal knows a typical set of institutions for the selected country and scenario. You can edit items, mark done, add your own, and export or print the list.</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="panel">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="font-size:18px;font-weight:700" id="list-title">Moving checklist — Denmark</div>
+          <div class="pill tiny" id="list-country">Denmark</div>
+          <div style="margin-left:auto" class="top-actions">
+            <div class="share-export">
+              <button class="btn ghost" id="print-btn">Print</button>
+              <button class="btn" id="export-btn">Export</button>
+              <button class="btn" id="share-btn">Share</button>
+            </div>
+            <button class="btn" id="add-item">+ Add item</button>
+          </div>
+        </div>
+
+        <div class="progress" style="margin-top:12px">
+          <div class="meter"><i id="meter-fill" style="width:0%"></i></div>
+          <div class="counts" id="counts">0 / 0</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div style="font-weight:700">Checklist</div>
+          <div style="font-size:13px;color:#333" id="last-saved">Saved locally</div>
+        </div>
+
+        <div class="checklist" id="checklist"></div>
+      </div>
+
+      <div style="display:flex;gap:12px">
+        <div class="panel" style="flex:1">
+          <div style="font-weight:700">Notes</div>
+          <textarea id="notes" rows="4" placeholder="Anything extra you want to remember (reference numbers, dates, who to call...)" style="margin-top:8px"></textarea>
+        </div>
+        <div class="panel" style="width:260px">
+          <div style="font-weight:700">Quick tips</div>
+          <ul style="margin-top:8px">
+            <li class="small">Add a due date if something needs to be done by a certain day</li>
+            <li class="small">Tap share to create a short link (local only) to send to a friend</li>
+            <li class="small">Use export to backup as JSON</li>
+          </ul>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Basic dataset tailored per country & scenario. You can extend this list.
+    const templates = {
+      denmark: {
+        move: [
+          {who:'Folkeregisteret (Citizen Registration)', desc:'Update address in the national register (Folkeregister) / NemID/MitID address', urgent:true},
+          {who:'Skat / Tax authorities', desc:'Update tax address and forwarding for tax letters'},
+          {who:'PostNord - Mail forwarding', desc:'Set up forwarding (eftersendelse) if needed'},
+          {who:'Kommune (Municipality)', desc:'Inform local kommune for benefits and local services'},
+          {who:'Bank(s)', desc:'Update address with your bank(s)'},
+          {who:'Employer', desc:'Tell your employer & payroll for correct tax and pay slips'},
+          {who:'Insurance (home/contents/car)', desc:'Update your insurance policies'},
+          {who:'Doctor / GP (Læge)', desc:'Inform your GP and transfer medical records if changing region'},
+          {who:'Electricity / Heating provider', desc:'Transfer or cancel utilities'},
+          {who:'TV License / Public media', desc:'Update or cancel license or subscription'},
+          {who:'Subscriptions & memberships', desc:'Magazines, clubs, gym, library'},
+          {who:'School / Daycare', desc:'If you have children, inform school or daycare'},
+        ],
+        baby: [
+          {who:'Fødselregister / Birth registration', desc:'Register newborn in the civil registry'},
+          {who:'Barsel & benefits', desc:'Apply for parental benefits & notify employer'},
+          {who:'GP / Healthcare', desc:'Schedule newborn checkups'},
+        ]
+      },
+      germany: {
+        move: [
+          {who:'Anmeldung at Bürgeramt (Registration)', desc:'Register your new address (Anmeldung)'},
+          {who:'Finanzamt (Tax office)', desc:'Inform tax office'},
+          {who:'Post - Nachsendeauftrag', desc:'Set up mail forwarding'},
+          {who:'Krankenkasse (Health insurance)', desc:'Update insurer'},
+          {who:'Bank', desc:'Update your bank'},
+        ]
+      },
+      united_kingdom: {
+        move: [
+          {who:'HM Revenue & Customs', desc:'Update tax and benefits details'},
+          {who:'Royal Mail - Redirect', desc:'Set up redirection'},
+          {who:'Council Tax office', desc:'Inform local council'},
+          {who:'NHS / GP', desc:'Update GP surgery'},
+        ]
+      },
+      france:{
+        move:[{who:'Mairie - Town Hall',desc:'Inform local mairie / update electoral roll'},{who:'Tax Office',desc:'Update tax address'}]
+      },
+      spain:{move:[{who:'Empadronamiento - Town registry',desc:'Register at local town hall'},{who:'Agencia Tributaria',desc:'Update tax office'}]},
+      sweden:{move:[{who:'Skatteverket',desc:'Notify Swedish Tax Agency'},{who:'Postnord',desc:'Mail forwarding'}]},
+      netherlands:{move:[{who:'BRP (Municipal Personal Records Database)',desc:'Register your new address'},{who:'Belastingdienst',desc:'Tax authorities'}]},
+      italy:{move:[{who:'Anagrafe (Comune)',desc:'Register at the local Anagrafe'},{who:'Agenzia delle Entrate',desc:'Tax office'}]}
+    };
+
+    // UI bindings & state
+    const countryEl = document.getElementById('country');
+    const scenariosEl = document.getElementById('scenarios');
+    const checklistEl = document.getElementById('checklist');
+    const meterFill = document.getElementById('meter-fill');
+    const countsEl = document.getElementById('counts');
+    const listTitle = document.getElementById('list-title');
+    const listCountry = document.getElementById('list-country');
+    const titleEl = document.getElementById('title');
+    const newCheckBtn = document.getElementById('new-check');
+    const addItemBtn = document.getElementById('add-item');
+    const printBtn = document.getElementById('print-btn');
+    const exportBtn = document.getElementById('export-btn');
+    const shareBtn = document.getElementById('share-btn');
+    const notesEl = document.getElementById('notes');
+
+    let state = {country:'denmark',scenario:'move',title:'',items:[],notes:''};
+
+    function save(){
+      state.notes = notesEl.value;
+      localStorage.setItem('foal_state', JSON.stringify(state));
+      document.getElementById('last-saved').textContent = 'Saved locally — ' + new Date().toLocaleTimeString();
+    }
+
+    function load(){
+      const raw = localStorage.getItem('foal_state');
+      if(raw){
+        try{state = JSON.parse(raw);}catch(e){state={country:'denmark',scenario:'move',title:'',items:[],notes:''}};
+      }
+      render();
+    }
+
+    function pickScenarioButton(sc){
+      Array.from(document.querySelectorAll('.scenario-btn')).forEach(b=>b.classList.toggle('active', b.dataset.scenario===sc));
+    }
+
+    function createFromTemplate(){
+      const tCountry = state.country;
+      const sc = state.scenario;
+      const tpl = (templates[tCountry] && templates[tCountry][sc]) || [];
+      // deep copy as editable items
+      state.items = tpl.map(it=>({id:cryptoRandom(),who:it.who,desc:it.desc,done:false,urgent:!!it.urgent,due:''}));
+      if(!state.title) state.title = (sc==='move'? 'Moving checklist': sc.charAt(0).toUpperCase()+sc.slice(1)+' checklist');
+      save(); render();
+    }
+
+    function cryptoRandom(){return Math.random().toString(36).slice(2,9)}
+
+    function render(){
+      // header
+      listCountry.textContent = capitalize(state.country.replace('_',' '));
+      listTitle.textContent = (state.title || 'Foal checklist') + ' — ' + capitalize(state.scenario);
+      titleEl.value = state.title;
+      countryEl.value = state.country;
+      pickScenarioButton(state.scenario);
+      notesEl.value = state.notes || '';
+
+      // checklist
+      checklistEl.innerHTML = '';
+      state.items.forEach(item=>{
+        const div = document.createElement('div');
+        div.className = 'item' + (item.done ? ' done' : '');
+        div.dataset.id = item.id;
+
+        const cb = document.createElement('input'); cb.type='checkbox'; cb.checked = item.done;
+        cb.addEventListener('change', ()=>{item.done = cb.checked; save(); render();});
+
+        const body = document.createElement('div');
+        body.style.display='flex'; body.style.flexDirection='column'; body.style.minWidth='220px';
+        const who = document.createElement('div'); who.className='who'; who.textContent = item.who;
+        const meta = document.createElement('div'); meta.className='meta'; meta.textContent = item.desc || '';
+        body.appendChild(who); body.appendChild(meta);
+
+        const due = document.createElement('input'); due.type='date'; due.value = item.due || '';
+        due.style.marginLeft='8px'; due.title='Due date';
+        due.addEventListener('change', ()=>{item.due = due.value; save();});
+
+        const actions = document.createElement('div'); actions.className='actions';
+        const edit = document.createElement('button'); edit.className='btn ghost tiny'; edit.textContent='Edit';
+        edit.addEventListener('click', ()=>{editItem(item.id)});
+        const del = document.createElement('button'); del.className='btn ghost tiny'; del.textContent='Delete';
+        del.addEventListener('click', ()=>{state.items = state.items.filter(i=>i.id!==item.id); save(); render();});
+
+        actions.appendChild(due); actions.appendChild(edit); actions.appendChild(del);
+
+        div.appendChild(cb);
+        div.appendChild(body);
+        div.appendChild(actions);
+
+        checklistEl.appendChild(div);
+      });
+
+      // progress
+      const total = state.items.length;
+      const done = state.items.filter(i=>i.done).length;
+      const pct = total ? Math.round(done/total*100) : 0;
+      meterFill.style.width = pct + '%';
+      countsEl.textContent = done + ' / ' + total;
+
+      // update URL fragment for share
+      window.location.hash = '';
+    }
+
+    function editItem(id){
+      const item = state.items.find(i=>i.id===id);
+      if(!item) return;
+      const newWho = prompt('Edit item name', item.who);
+      if(newWho!==null) item.who = newWho;
+      const newDesc = prompt('Edit description', item.desc || '');
+      if(newDesc!==null) item.desc = newDesc;
+      save(); render();
+    }
+
+    // interactions
+    countryEl.addEventListener('change', ()=>{state.country = countryEl.value; save();});
+    Array.from(document.querySelectorAll('.scenario-btn')).forEach(b=>b.addEventListener('click', ()=>{state.scenario = b.dataset.scenario; pickScenarioButton(state.scenario); save();}));
+
+    newCheckBtn.addEventListener('click', ()=>{
+      state.title = titleEl.value || state.title || '';
+      createFromTemplate();
+    });
+
+    addItemBtn.addEventListener('click', ()=>{
+      const who = prompt('What should be reminded? e.g. "Bank (update address)"');
+      if(!who) return;
+      const desc = prompt('Short note / description (optional)', '');
+      state.items.push({id:cryptoRandom(),who:who,desc:desc,done:false,due:''});
+      save(); render();
+    });
+
+    resetAll.addEventListener('click', ()=>{if(confirm('Reset all Foal data?')){localStorage.removeItem('foal_state');state={country:'denmark',scenario:'move',title:'',items:[]};load();}});
+
+    printBtn.addEventListener('click', ()=>{
+      // simple print view
+      const win = window.open('','_blank');
+      const html = `<!doctype html><html><head><meta charset="utf-8"><title>Print - ${escapeHtml(state.title||'Foal checklist')}</title><style>body{font-family:Arial;padding:20px;color:#111}h1{color:#0b2b4a}li{margin-bottom:8px}</style></head><body><h1>${escapeHtml(state.title||'Foal checklist')}</h1><ul>${state.items.map(i=>'<li>'+escapeHtml(i.who)+ (i.desc? ' — '+escapeHtml(i.desc):'') + (i.due? ' (by '+escapeHtml(i.due)+')':'') + (i.done? ' ✅':'') +'</li>').join('')}</ul></body></html>`;
+      win.document.write(html); win.document.close(); win.print();
+    });
+
+    exportBtn.addEventListener('click', ()=>{
+      const data = JSON.stringify(state, null, 2);
+      const blob = new Blob([data], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = (state.title||'foal-checklist') + '.json';
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    shareBtn.addEventListener('click', ()=>{
+      // generate shareable encoded string (local only)
+      const payload = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+      const url = location.origin + location.pathname + '#s=' + payload;
+      prompt('Share this short link (local only):', url);
+    });
+
+    // On load, check if a share hash exists
+    window.addEventListener('load', ()=>{
+      const h = location.hash;
+      if(h && h.startsWith('#s=')){
+        try{
+          const decoded = decodeURIComponent(escape(atob(h.slice(3))));
+          state = JSON.parse(decoded);
+          save();
+        }catch(e){console.warn('Invalid shared data');}
+        location.hash = '';
+      }
+      load();
+    });
+
+    // helpers
+    function capitalize(s){return s.split(/_|\s/).map(p=>p.charAt(0).toUpperCase()+p.slice(1)).join(' ')}
+    function escapeHtml(str){return String(str).replace(/[&<>\"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"})[c])}
+
+    // small UX: press enter on title to make checklist
+    titleEl.addEventListener('keydown', (e)=>{if(e.key==='Enter'){e.preventDefault(); newCheckBtn.click();}});
+
+  </script>
+</body>
+</html>
